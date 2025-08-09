@@ -1,0 +1,365 @@
+/*
+ * 2048 game styling
+ *
+ * The CSS file defines a handful of theme variables and reusable
+ * components.  The game supports multiple themes (classic, dark
+ * and rainbow) and a board‑game inspired look.  Colours are defined
+ * using CSS variables on the :root element.  Changing a theme
+ * toggles the appropriate class on the <body> element and all
+ * colours update automatically.
+ */
+
+/* Default (classic) colour palette closely matches the original 2048. */
+:root {
+  --bg-colour: #faf8ef;
+  --board-colour: #bbada0;
+  --tile-empty-colour: rgba(238, 228, 218, 0.35);
+  --tile-2-colour: #eee4da;
+  --tile-4-colour: #ede0c8;
+  --tile-8-colour: #f2b179;
+  --tile-16-colour: #f59563;
+  --tile-32-colour: #f67c5f;
+  --tile-64-colour: #f65e3b;
+  --tile-128-colour: #edcf72;
+  --tile-256-colour: #edcc61;
+  --tile-512-colour: #edc850;
+  --tile-1024-colour: #edc53f;
+  --tile-2048-colour: #edc22e;
+  --tile-super-colour: #3c3a32;
+  --text-dark: #776e65;
+  --text-light: #f9f6f2;
+  --btn-bg: #8f7a66;
+  --btn-fg: #f9f6f2;
+}
+
+/* Dark (stealth) theme overrides the colour palette for high contrast. */
+.dark-theme {
+  --bg-colour: #1b1b1b;
+  --board-colour: #333;
+  --tile-empty-colour: #444;
+  --tile-2-colour: #444;
+  --tile-4-colour: #555;
+  --tile-8-colour: #664;
+  --tile-16-colour: #755;
+  --tile-32-colour: #864;
+  --tile-64-colour: #975;
+  --tile-128-colour: #aa5;
+  --tile-256-colour: #bb6;
+  --tile-512-colour: #cc7;
+  --tile-1024-colour: #dd8;
+  --tile-2048-colour: #ee9;
+  --tile-super-colour: #eee;
+  --text-dark: #f9f6f2;
+  --text-light: #1b1b1b;
+  --btn-bg: #555;
+  --btn-fg: #eee;
+}
+
+/* Rainbow theme uses a vibrant selection of colours for each tile. */
+.rainbow-theme {
+  /* A vibrant palette for rainbow mode.  Each tile value gets a
+   * distinct colour to create a lively board reminiscent of the
+   * attached screenshot.  */
+  --board-colour: #45284a;
+  --tile-2-colour: #537049;
+  --tile-4-colour: #8c3a5b;
+  --tile-8-colour: #e06752;
+  --tile-16-colour: #9dbd46;
+  --tile-32-colour: #e5aa3d;
+  --tile-64-colour: #f6d75c;
+  --tile-128-colour: #a771ac;
+  --tile-256-colour: #4da6c9;
+  --tile-512-colour: #e2635a;
+  --tile-1024-colour: #36304a;
+  --tile-2048-colour: #9e3e75;
+  --tile-super-colour: #2b2b2b;
+  --btn-bg: #36304a;
+  --btn-fg: #f9f6f2;
+}
+
+/* Board‑game inspired look – uses an abstract background image for the board. */
+.board-theme {
+  --board-background-image: url('assets/board_bg.png');
+}
+
+body {
+  background-color: var(--bg-colour);
+  color: var(--text-dark);
+  font-family: 'Arial', sans-serif;
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  overflow: hidden;
+  transition: background-color 0.3s ease;
+}
+
+/* Generic container used by multiple screens to centre content */
+.screen {
+  text-align: center;
+  padding: 1rem;
+  max-width: 480px;
+  width: 100%;
+}
+
+/* Branding header */
+.branding {
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+  font-weight: bold;
+}
+
+/* Simple subtitle for tagline or company mention */
+.subtitle {
+  font-size: 0.9rem;
+  color: var(--text-dark);
+  margin-bottom: 1.5rem;
+  opacity: 0.8;
+}
+
+/* Button styling – all interactive controls use this base style */
+.btn {
+  display: block;
+  width: 100%;
+  margin: 0.5rem 0;
+  padding: 0.75rem 1rem;
+  background-color: var(--btn-bg);
+  color: var(--btn-fg);
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.btn:hover:not(:disabled) {
+  background-color: #a38671;
+}
+
+/* Grid container for game play */
+.game-container {
+  /* The game container fills the viewport height to prevent the
+   * layout from jumping as tiles grow and shrink.  Content is spaced
+   * vertically using flexbox.  */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 100vh;
+}
+
+.scores {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: 0.5rem;
+}
+
+.score-box {
+  background-color: var(--btn-bg);
+  color: var(--btn-fg);
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+/*
+ * The game board is a responsive square grid.  The aspect‑ratio
+ * property ensures that the height tracks the width, preserving a
+ * perfect square on any screen.  A small gap separates tiles.
+ */
+.board {
+  width: 100%;
+  /* Let the board scale to fill available width on mobile while preserving
+   * the 4×4 aspect ratio.  The max-width is set to 100% so it never
+   * exceeds its parent container.  */
+  max-width: 100%;
+  aspect-ratio: 1;
+  background-color: var(--board-colour);
+  border-radius: 6px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 0.5rem;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+  overflow: hidden;
+  background-image: var(--board-background-image);
+  background-size: cover;
+  background-position: center;
+  margin: 0 auto;
+}
+
+/* Wrapper for each board cell.  This ensures that empty spaces are
+ * rendered with a subtle colour and that tiles always align to the
+ * underlying grid.  Each cell wrapper fills its grid area; tiles
+ * will be inserted inside these wrappers.  */
+.cell-wrapper {
+  background-color: var(--tile-empty-colour);
+  border-radius: 6px;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/*
+ * Each numbered tile lives in a cell of the board's CSS grid.  We no
+ * longer absolutely position the tiles; instead they flow into their
+ * assigned grid row/column using the `gridRowStart` and
+ * `gridColumnStart` properties set from JavaScript.  Width and height
+ * are 100% of the grid cell to fill the available space.  Animations
+ * are applied only to the scale transform for merge/pop effects.
+ */
+.tile {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: bold;
+  font-size: 2rem;
+  transition: transform 0.15s ease;
+}
+
+.tile.new {
+  animation: pop 0.2s ease;
+}
+.tile.merge {
+  animation: merge 0.3s ease;
+}
+
+@keyframes pop {
+  from { transform: scale(0.5); }
+  to { transform: scale(1); }
+}
+
+@keyframes merge {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+/* Modal overlay for alerts (win, game over, ad simulation) */
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0,0,0,0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+}
+.modal {
+  background-color: var(--bg-colour);
+  padding: 1rem;
+  border-radius: 8px;
+  max-width: 300px;
+  width: 90%;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+.modal h2 {
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+}
+.modal p {
+  margin-top: 0;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+/* Simple slider/toggle styling for settings */
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0.5rem 0;
+}
+
+.toggle input[type="checkbox"] {
+  appearance: none;
+  width: 40px;
+  height: 20px;
+  border-radius: 10px;
+  background-color: #ccc;
+  position: relative;
+  outline: none;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.toggle input[type="checkbox"]:checked {
+  background-color: #8f7a66;
+}
+.toggle input[type="checkbox"]::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: white;
+  transition: transform 0.2s;
+}
+.toggle input[type="checkbox"]:checked::before {
+  transform: translateX(20px);
+}
+
+/* Timer bar for challenge mode */
+.timer-bar {
+  height: 6px;
+  width: 100%;
+  background-color: #ddd;
+  border-radius: 3px;
+  margin-top: 0.5rem;
+  overflow: hidden;
+}
+.timer-bar > div {
+  height: 100%;
+  background-color: #8f7a66;
+  width: 100%;
+  transition: width 0.2s linear;
+}
+
+/* Highscore list styling */
+.stats {
+  margin-top: 1rem;
+  font-size: 0.8rem;
+  color: var(--text-dark);
+  text-align: left;
+}
+
+/* Achievements panel */
+.achievements {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  margin-top: 1rem;
+}
+.achievement {
+  background-color: var(--tile-256-colour);
+  padding: 0.3rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  color: var(--text-light);
+}
+
+/* Header displayed above the game board with title, tagline and timer */
+.game-header {
+  text-align: center;
+  margin-bottom: 0.5rem;
+}
